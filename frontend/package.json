@@ -1,0 +1,19 @@
+{
+  "name": "bank-simulation-frontend",
+  "version": "1.0.0",
+  "description": "Frontend for bank simulation app",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve . -p 3000",
+    "dev": "npx serve . -p 3000 -l"
+  },
+  "dependencies": {
+    "axios": "^1.6.0"
+  },
+  "devDependencies": {
+    "serve": "^14.2.1"
+  },
+  "keywords": ["bank", "simulation", "frontend"],
+  "author": "",
+  "license": "MIT"
+}
