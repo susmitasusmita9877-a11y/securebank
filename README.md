@@ -57,7 +57,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`. Vite proxies `/api` requests to the local API.
+Open `http://localhost:5174`. Vite proxies `/api` requests to the local API.
 
 ## Try it out
 

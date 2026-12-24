@@ -28,11 +28,16 @@ export const signup = async (req, res) => {
 
     const { fullName, username, email, password, mobile } = req.body;
 
+    const normalizedEmail = email.toLowerCase();
+    const normalizedUsername = username.toLowerCase();
     const existingUser = await User.findOne({
-      $or: [{ email: email.toLowerCase() }, { username: username.toLowerCase() }],
+      $or: [{ email: normalizedEmail }, { username: normalizedUsername }],
     });
-    if (existingUser) {
-      return res.status(400).json({ message: 'Email or username already registered.' });
+    if (existingUser?.email === normalizedEmail) {
+      return res.status(400).json({ message: 'Email already registered. Please sign in or use another email.' });
+    }
+    if (existingUser?.username === normalizedUsername) {
+      return res.status(400).json({ message: 'Username already registered. Please choose another one.' });
     }
 
     await User.create({ fullName, username: username.toLowerCase(), email: email.toLowerCase(), password, mobile });
@@ -42,9 +47,19 @@ export const signup = async (req, res) => {
     });
   } catch (err) {
     if (err.code === 11000) {
-      return res.status(400).json({ message: 'Email already registered.' });
+      if (err.keyPattern?.username) {
+        return res.status(400).json({ message: 'Username already registered. Please choose another one.' });
+      }
+      if (err.keyPattern?.email) {
+        return res.status(400).json({ message: 'Email already registered. Please sign in or use another email.' });
+      }
+      return res.status(400).json({ message: 'An account with those details already exists.' });
     }
-    res.status(500).json({ message: err.message || 'Server error.' });
+    if (err.name === 'ValidationError') {
+      return res.status(400).json({ message: Object.values(err.errors)[0]?.message || 'Please check your account details.' });
+    }
+    console.error('Signup failed:', err);
+    res.status(500).json({ message: 'Account registration failed. Please try again.' });
   }
 };
 

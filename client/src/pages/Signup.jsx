@@ -92,7 +92,13 @@ export default function Signup() {
       });
       navigate('/login', { replace: true });
     } catch (err) {
-      setError(err.response?.data?.message || 'Signup failed. Please try again.');
+      if (err.response?.data?.message) {
+        setError(err.response.data.message);
+      } else if (err.request || err.code === 'ERR_NETWORK') {
+        setError('SecureBank could not reach the API. Make sure the backend is running, then try again.');
+      } else {
+        setError('We could not create your account right now. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
